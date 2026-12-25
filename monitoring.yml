@@ -1,0 +1,23 @@
+---
+- name: Install and start Prometheus and node_exporter
+  hosts: localhost
+  connection: local
+  become: true
+
+  tasks:
+    - name: Install monitoring packages
+      ansible.builtin.apt:
+        name:
+          - prometheus
+          - prometheus-node-exporter
+        state: present
+        update_cache: true
+
+    - name: Enable and start the services
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+      loop:
+        - prometheus
+        - prometheus-node-exporter
