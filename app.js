@@ -4,6 +4,14 @@ const { calculateStock } = require('./stock');
 const app = express();
 app.use(express.json());
 
+const client = require('prom-client');
+client.collectDefaultMetrics();
+
+app.get('/metrics', async (req, res) => {
+  res.set('Content-Type', client.register.contentType);
+  res.end(await client.register.metrics());
+});
+
 app.get('/health', (req, res) => {
   res.json({ status: 'UP', message: 'Inventory API is running' });
 });
